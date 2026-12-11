@@ -13,6 +13,7 @@ h2{margin:0;letter-spacing:3px;font-size:22px}
 #grid{display:grid;grid-template-columns:repeat(5,104px);gap:7px}
 .c{height:104px;border:3px solid #333;background-size:cover;background-position:top;cursor:pointer;position:relative;font-size:12px}
 .c span{position:absolute;bottom:0;left:0;right:0;background:#000b;padding:2px}
+.f{outline:3px solid #e8c030;outline-offset:2px}.b.f{background:#8b2a22}
 </style></head><body><div id="g"><canvas id="cv" width="960" height="540"></canvas><div id="o"></div></div>
 <script>
 // ===== DADOS =====
@@ -43,7 +44,10 @@ const IM={};function img(n){if(!IM[n]){const i=new Image();i.onload=()=>i.ok=1;i
 CH.forEach(c=>{img(c.id);for(let i=1;i<6;i++)img(c.id+i)});for(let i=1;i<8;i++)img('cenario'+i);
 // ===== ENTRADA =====
 const K={};let JP={},F=null,G={},P=[],PT=[],R=[],M={},LV=2;
-addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(!K[k])JP[k]=1;K[k]=1;if(k.startsWith('arrow'))e.preventDefault();if(k==='escape'&&F){F=null;menu()}});
+const D={arrowup:[0,-1],w:[0,-1],arrowdown:[0,1],s:[0,1],arrowleft:[-1,0],a:[-1,0],arrowright:[1,0],d:[1,0]};
+addEventListener('keydown',e=>{const k=e.key.toLowerCase();
+ if(O.className==='on'){e.preventDefault();if(D[k])mv(...D[k]);else if(['enter',' ','f','1'].includes(k)){const t=els()[NI];if(t)t.click()}else if((k==='escape'||k==='backspace')&&!MS)menu();return}
+ if(!K[k])JP[k]=1;K[k]=1;if(k.startsWith('arrow'))e.preventDefault();if(k==='escape'&&F){F=null;menu()}});
 addEventListener('keyup',e=>K[e.key.toLowerCase()]=0);
 function inp(f){const c=f.ctl;return{l:K[c.l],r:K[c.r],u:K[c.u],d:K[c.d],b:K[c.b],p:JP[c.p],k:JP[c.k],s:JP[c.s]}}
 // ===== LUTADORES =====
@@ -159,17 +163,23 @@ function draw(){cx.clearRect(0,0,W,H);if(!F)return;cx.save();if(G.sh>0)cx.transl
  PT.forEach(q=>{cx.globalAlpha=Math.min(1,q.l*2);cx.fillStyle=q.c;cx.fillRect(q.x,q.y,q.r,q.r)});cx.globalAlpha=1;
  if(ft)fatal();cx.restore();hud()}
 // ===== TELAS =====
-function o(h){O.innerHTML=h;O.className='on'}
+let NI=0,MS=0;const els=()=>[...O.querySelectorAll('.b,.c')];
+function foc(){const e=els();e.forEach((t,j)=>t.classList.toggle('f',j===NI));const t=e[NI];if(t&&t.dataset.i!=null){M.l=+t.dataset.i;const d=document.getElementById('inf');if(d)d.innerHTML=info(CH[M.l])}}
+function mv(dx,dy){const e=els();if(!e[NI])return;const c=e[NI].getBoundingClientRect(),X=c.left+c.width/2,Y=c.top+c.height/2;let b=-1,bd=1e9;
+ e.forEach((t,j)=>{if(j===NI)return;const r=t.getBoundingClientRect(),x=r.left+r.width/2-X,y=r.top+r.height/2-Y,p=dx?x*dx:y*dy,q=dx?Math.abs(y):Math.abs(x);if(p>5){const v=p+q*3;if(v<bd){bd=v;b=j}}});
+ if(b>=0){NI=b;foc()}}
+function o(h,k){O.innerHTML=h;O.className='on';MS=0;NI=k?Math.min(NI,els().length-1):0;foc()}
 function fit(){document.getElementById('g').style.transform='scale('+Math.min(innerWidth/W,innerHeight/H)+')'}addEventListener('resize',fit);fit();
-function menu(){F=null;o('<h1>DOMÍNIO</h1><div style="letter-spacing:9px;margin-bottom:18px">GUERRA DOS REINOS</div>'+[['JOGAR','quick'],['VERSUS','vs'],['TORNEIO','tour'],['TREINAMENTO','train'],['HISTÓRIA','story']].map(a=>`<button class=b onclick="sel('${a[1]}')">${a[0]}</button>`).join('')+'<small style="opacity:.6;margin-top:12px">J1: A D W S · F soco · G chute · H especial · R defesa &nbsp;|&nbsp; J2: setas · 1 soco · 2 chute · 3 especial · 0 defesa<br>Especial + cima/baixo = especiais 2 e 3 · Defesa + soco = agarrão · Soco/chute em sequência = golpe forte</small>')}
+function menu(){F=null;o('<h1>DOMÍNIO</h1><div style="letter-spacing:9px;margin-bottom:18px">GUERRA DOS REINOS</div>'+[['JOGAR','quick'],['VERSUS','vs'],['TORNEIO','tour'],['TREINAMENTO','train'],['HISTÓRIA','story']].map(a=>`<button class=b onclick="sel('${a[1]}')">${a[0]}</button>`).join('')+'<small style="opacity:.6;margin-top:12px">J1: A D W S · F soco · G chute · H especial · R defesa &nbsp;|&nbsp; J2: setas · 1 soco · 2 chute · 3 especial · 0 defesa<br>Especial + cima/baixo = especiais 2 e 3 · Defesa + soco = agarrão · Soco/chute em sequência = golpe forte<br>MENUS: ↑↓←→ (ou WASD) mover · Enter ou F confirmar · Esc voltar</small>');MS=1}
 function sel(m){M={m,a:null,b:null,st:0,l:0};rs()}
-function rs(){const c=CH[M.l],T2={quick:'JOGAR — vs CPU',vs:'VERSUS — J1 escolhe, depois J2',tour:'TORNEIO',train:'TREINAMENTO',story:'HISTÓRIA'};
- o(`<h2>${T2[M.m]}</h2><div id=grid>${CH.map((x,i)=>`<div class=c onclick=pk(${i}) style="background-image:url(${x.id}.png),linear-gradient(#111,${x.c}99);border-color:${M.a===i?'#3af':M.b===i?'#f63':'#333'}"><span>${x.n}</span></div>`).join('')}</div>
- <div style="height:46px"><b>${c.n}</b> — ${c.t} · Poder: ${c.p}<br><small>FOR ${c.st[0]} · VEL ${c.st[1]} · RES ${c.st[2]} · ALC ${c.st[3]} · ESP ${c.st[4]} | ${c.sp.map(s=>s[0]).join(', ')}</small></div>
+function info(c){return `<b>${c.n}</b> — ${c.t} · Poder: ${c.p}<br><small>FOR ${c.st[0]} · VEL ${c.st[1]} · RES ${c.st[2]} · ALC ${c.st[3]} · ESP ${c.st[4]} | ${c.sp.map(s=>s[0]).join(', ')}</small>`}
+function rs(k){const T2={quick:'JOGAR — vs CPU',vs:'VERSUS — J1 escolhe, depois J2',tour:'TORNEIO',train:'TREINAMENTO',story:'HISTÓRIA'};
+ o(`<h2>${T2[M.m]}</h2><div id=grid>${CH.map((x,i)=>`<div class=c data-i=${i} onclick=pk(${i}) style="background-image:url(${x.id}.png),linear-gradient(#111,${x.c}99);border-color:${M.a===i?'#3af':M.b===i?'#f63':'#333'}"><span>${x.n}</span></div>`).join('')}</div>
+ <div id=inf style="height:46px">${info(CH[M.l])}</div>
  ${M.m==='tour'||M.m==='story'?'':`<div>Arena: <button class="b m" onclick=ar(-1)>◀</button> ${SC[M.st]} <button class="b m" onclick=ar(1)>▶</button></div>`}
- <div><button class=b onclick=go()>LUTAR</button> <button class=b onclick=menu()>VOLTAR</button></div>`)}
-function pk(i){M.l=i;if(M.m==='vs'){if(M.a==null)M.a=i;else if(M.b==null)M.b=i;else{M.a=i;M.b=null}}else M.a=i;rs()}
-function ar(d){M.st=(M.st+d+7)%7;rs()}
+ <div><button class=b onclick=go()>LUTAR</button> <button class=b onclick=menu()>VOLTAR</button></div><small style="opacity:.6">Setas/WASD mover · Enter ou F escolher · Esc voltar</small>`,k)}
+function pk(i){M.l=i;if(M.m==='vs'){if(M.a==null)M.a=i;else if(M.b==null)M.b=i;else{M.a=i;M.b=null}}else M.a=i;rs(1)}
+function ar(d){M.st=(M.st+d+7)%7;rs(1)}
 function story(t,n){o(`<div style="max-width:720px;font-size:19px;line-height:1.6">${t}</div><button class=b onclick="${n}">CONTINUAR</button>`)}
 function go(){const m=M.m;if(M.a==null||(m==='vs'&&M.b==null))return;
  if(m==='vs')return fight(M.a,M.b,M.st,'h');
